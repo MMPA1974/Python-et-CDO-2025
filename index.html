@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi de Progression - Bachelor Développeur d'application Python</title>
+    <!-- Importation de la police 'Inter' de Google Fonts pour un look moderne -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Définition des variables CSS pour les couleurs et les styles */
+        :root {
+            --bg-dark: #1a202c; /* Couleur de fond principale (bleu nuit) */
+            --text-light: #e2e8f0; /* Couleur du texte clair */
+            --accent-blue: #63b3ed; /* Bleu vibrant pour les accents */
+            --accent-orange: #f6ad55; /* Orange chaud pour les accents */
+            --accent-red: #fc8181; /* Rouge clair chaud pour les accents */
+            --accent-green: #68d391; /* Vert clair chaud pour les accents */
+            --accent-purple: #a78bfa; /* Violet clair chaud pour les accents */
+            --accent-pink: #ed64a6; /* Un rose vif pour le titre */
+            --card-bg: #2d3748; /* Fond légèrement plus clair pour les cartes/formulaires */
+            --border-color: #4a5568; /* Couleur des bordures et séparateurs */
+            --progress-track: #4a5568; /* Couleur de la piste des barres de progression */
+            --progress-fill: var(--accent-blue); /* Couleur de remplissage des barres de progression */
+        }
+
+        /* Styles généraux du corps de la page */
+        body {
+            font-family: 'Inter', sans-serif; /* Utilisation de la police Inter */
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Aligne le contenu en haut */
+            min-height: 100vh; /* Hauteur minimale de 100% de la vue */
+            box-sizing: border-box; /* Inclut le padding et la bordure dans la largeur/hauteur */
+        }
+
+        /* Conteneur principal de l'application */
+        .app-container {
+            background-color: var(--card-bg);
+            border-radius: 15px; /* Coins arrondis */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3); /* Ombre portée */
+            padding: 30px;
+            max-width: 900px; /* Largeur maximale */
+            width: 100%; /* Prend toute la largeur disponible */
+            box-sizing: border-box;
+            overflow: hidden; /* Cache le contenu qui dépasse */
+        }
+
+        /* Styles de l'en-tête */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            color: var(--accent-blue);
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5); /* Ombre sur le texte pour un effet "pop" */
+        }
+
+        header p {
+            font-size: 1.1em;
+            color: var(--text-light);
+            opacity: 0.8;
+        }
+
+        /* Styles de la barre d'onglets */
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            background-color: var(--border-color);
+            border-radius: 10px;
+            padding: 5px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2); /* Ombre interne pour un effet de profondeur */
+            flex-wrap: wrap; /* Permet aux onglets de passer à la ligne sur petits écrans */
+        }
+
+        .tab-button {
+            flex-grow: 1; /* Les boutons prennent l'espace disponible de manière égale */
+            padding: 15px 10px;
+            border: none;
+            background-color: transparent;
+            color: var(--text-light);
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease; /* Transition douce pour les changements de style */
+            text-align: center;
+            white-space: nowrap; /* Empêche le texte de s'enrouler */
+            overflow: hidden; /* Cache le débordement de texte */
+            text-overflow: ellipsis; /* Ajoute des points de suspension si le texte est trop long */
+            margin: 2px; /* Petit espace entre les boutons */
+        }
+
+        .tab-button:hover {
+            background-color: var(--border-color); /* Légèrement plus foncé au survol */
+            color: var(--accent-orange); /* Couleur chaude au survol */
+        }
+
+        .tab-button.active {
+            background-color: var(--accent-blue); /* Couleur d'accent pour l'onglet actif */
+            color: var(--text-light);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateY(-2px); /* Léger décalage vers le haut pour l'onglet actif */
+        }
+
+        /* Gestion de l'affichage des contenus d'onglet */
+        .tab-content {
+            display: none; /* Cache par défaut */
+            padding: 20px 0;
+        }
+
+        .tab-content.active {
+            display: block; /* Affiche l'onglet actif */
+        }
+
+        /* Styles des titres de section */
+        h2, h3 {
+            color: var(--accent-green); /* Couleur vibrante pour les titres de section */
+            margin-top: 25px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--border-color); /* Ligne de séparation */
+            padding-bottom: 10px;
+        }
+
+        /* Style spécifique pour le titre rose */
+        h3.pink-title {
+            color: var(--accent-pink);
+        }
+
+        /* Styles du formulaire */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--accent-orange); /* Couleur chaude pour les étiquettes de formulaire */
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="date"] {
+            width: calc(100% - 20px); /* Prend 100% de la largeur moins le padding */
+            padding: 12px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-dark); /* Fond plus foncé pour les champs de saisie */
+            color: var(--text-light);
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="date"]:focus {
+            border-color: var(--accent-blue); /* Bordure bleue au focus */
+            outline: none; /* Supprime l'outline par défaut */
+            box-shadow: 0 0 0 3px rgba(99, 179, 237, 0.5); /* Ombre lumineuse au focus */
+        }
+
+        /* Styles des barres de progression */
+        .progress-container {
+            width: 100%;
+            background-color: var(--progress-track);
+            border-radius: 10px;
+            overflow: hidden; /* Cache le débordement de la barre de remplissage */
+            height: 30px;
+            margin-top: 10px;
+            position: relative;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--progress-fill);
+            width: 0%; /* La largeur est contrôlée par JavaScript */
+            border-radius: 10px;
+            transition: width 0.5s ease-out; /* Animation douce lors du changement de largeur */
+            display: flex;
+            align-items: center;
+            justify-content: flex-end; /* Aligne le texte à droite à l'intérieur de la barre */
+            padding-right: 10px;
+            box-sizing: border-box;
+        }
+
+        .progress-text {
+            position: absolute;
+            right: 10px;
+            color: var(--text-light);
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            z-index: 1; /* Assure que le texte est au-dessus de la barre */
+        }
+
+        /* Résumé de la progression par bloc sur la page d'accueil */
+        .block-progress-summary .block-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .block-progress-summary .block-item span {
+            width: 120px; /* Largeur fixe pour le nom du bloc */
+            font-weight: bold;
+            color: var(--accent-purple); /* Une autre couleur vibrante */
+            flex-shrink: 0; /* Empêche le texte de rétrécir */
+        }
+
+        .block-progress-summary .progress-container {
+            flex-grow: 1; /* La barre de progression prend l'espace restant */
+            margin-left: 15px;
+        }
+
+        /* Styles du contenu des blocs (modules et thèmes) */
+        .module-section {
+            background-color: var(--bg-dark); /* Fond plus foncé pour les cartes de module */
+            border-radius: 10px;
+            padding: 0; /* Supprime le padding pour le header et content */
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            overflow: hidden; /* Pour que les coins arrondis fonctionnent avec le contenu replié */
+        }
+
+        .module-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background-color: var(--card-bg); /* Fond du header de module */
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            font-size: 1.3em;
+            color: var(--accent-red); /* Couleur vibrante pour les titres de module */
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        .module-header:hover {
+            background-color: #3b485c; /* Légèrement plus clair au survol */
+        }
+
+        .module-header .module-progress-text {
+            font-size: 0.9em;
+            color: var(--text-light);
+            opacity: 0.9;
+            margin-left: 10px; /* Espace entre le titre et le pourcentage */
+        }
+
+        .module-header .toggle-icon {
+            font-size: 1.2em;
+            transition: transform 0.3s ease;
+            margin-left: 10px;
+        }
+
+        .module-section.collapsed .toggle-icon {
+            transform: rotate(-90deg); /* Flèche vers la droite quand replié */
+        }
+
+        .module-content {
+            padding: 20px;
+            padding-top: 0; /* Pas de padding en haut car le header a déjà un padding */
+            display: block; /* Visible par default */
+            transition: max-height 0.5s ease-out, opacity 0.5s ease-out; /* Animation pour le dépliage */
+            max-height: 1000px; /* Grande valeur pour l'état déplié */
+            opacity: 1;
+        }
+
+        .module-section.collapsed .module-content {
+            max-height: 0; /* Cache le contenu en repliant */
+            opacity: 0;
+            overflow: hidden;
+            padding-top: 0; /* S'assure qu'it n'y a pas de padding résiduel */
+            padding-bottom: 0;
+        }
+
+        .module-progress-bar-container {
+            margin-bottom: 15px; /* Espace sous la barre de progression du module */
+        }
+
+        .theme-list {
+            list-style: none; /* Supprime les puces de liste */
+            padding: 0;
+            margin: 0;
+        }
+
+        .theme-list li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border-color); /* Ligne pointillée de séparation */
+        }
+
+        .theme-list li:last-child {
+            border-bottom: none; /* Pas de bordure pour le dernier élément */
+        }
+
+        .theme-list input[type="checkbox"] {
+            margin-right: 10px;
+            /* Styles personnalisés pour la checkbox */
+            appearance: none; /* Supprime l'apparence par défaut du navigateur */
+            -webkit-appearance: none; /* Pour Safari */
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--accent-blue); /* Bordure bleue */
+            border-radius: 4px;
+            background-color: transparent;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0; /* Empêche la checkbox de rétrécir */
+        }
+
+        .theme-list input[type="checkbox"]:checked {
+            background-color: var(--accent-blue); /* Fond bleu quand cochée */
+            border-color: var(--accent-blue);
+        }
+
+        .theme-list input[type="checkbox"]:checked::after {
+            content: '✔'; /* Coche personnalisée */
+            color: var(--text-light);
+            font-size: 14px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* Centre la coche */
+        }
+
+        .theme-list label {
+            flex-grow: 1; /* Le label prend l'espace restant */
+            cursor: pointer;
+            font-size: 1.05em;
+            color: var(--text-light);
+        }
+
+        /* Style pour la liste des éléments CDO liés */
+        .related-cdo-list {
+            list-style: none;
+            padding-left: 20px; /* Indent légèrement */
+            margin-top: 5px;
+            border-left: 2px solid var(--accent-blue); /* Petite barre verticale pour l'esthétique */
+            padding-left: 10px;
+        }
+        .related-cdo-list li {
+            color: var(--accent-blue); /* Couleur bleue pour les liens */
+            font-size: 0.85em;
+            margin-bottom: 3px;
+            display: list-item; /* Assure que les puces de liste fonctionnent si on les ajoute */
+        }
+        .related-cdo-list li:last-child {
+            border-bottom: none; /* Pas de bordure pour le dernier élément */
+        }
+
+
+        /* Bouton "Retour en haut" */
+        #scroll-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--accent-orange);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 2em;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            opacity: 0; /* Caché par défaut */
+            transform: translateY(20px);
+            z-index: 1000;
+        }
+
+        #scroll-to-top.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #scroll-to-top:hover {
+            background-color: #fbd38d; /* Légèrement plus clair au survol */
+            transform: translateY(-5px);
+        }
+
+
+        /* Ajustements responsifs pour les petits écrans */
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 20px;
+            }
+
+            .tabs {
+                flex-wrap: wrap; /* Les onglets passent à la ligne */
+                gap: 5px; /* Espacement entre les onglets */
+            }
+
+            .tab-button {
+                flex-basis: calc(50% - 5px); /* Deux boutons par ligne */
+                font-size: 0.9em;
+                padding: 12px 8px;
+            }
+
+            header h1 {
+                font-size: 2em;
+            }
+
+            .form-group input {
+                width: calc(100% - 20px); /* Ajustement pour les inputs */
+            }
+
+            #scroll-to-top {
+                bottom: 20px;
+                right: 20px;
+                width: 45px;
+                height: 45px;
+                font-size: 1.8em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tab-button {
+                flex-basis: 100%; /* Un bouton par ligne sur les très petits écrans */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- En-tête de l'application -->
+        <header>
+            <h1>Suivi de Progression 🚀</h1>
+            <p>Bachelor Développeur d'application Python 2022-2027</p>
+        </header>
+
+        <!-- Barre de navigation avec les onglets -->
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="home">Accueil 🏠</button>
+            <button class="tab-button" data-tab="B1">Bloc 1 💡</button>
+            <button class="tab-button" data-tab="B2">Bloc 2 ⚙️</button>
+            <button class="tab-button" data-tab="B3">Bloc 3 🐍</button>
+            <button class="tab-button" data-tab="CDO">CDO 🎓</button>
+        </nav>
+
+        <!-- Zone de contenu principale qui changera en fonction de l'onglet sélectionné -->
+        <main class="content-area">
+            <!-- Section Accueil -->
+            <section id="home-content" class="tab-content active">
+                <h2>Vos Informations Personnelles & Progression Globale 🎯</h2>
+
+                <h3 class="pink-title">Progression par Bloc :</h3>
+                <div id="block-overall-progress" class="block-progress-summary">
+                    <!-- Les résumés de progression par bloc seront insérés ici par JavaScript -->
+                </div>
+
+                <h3>Progression Globale du Bachelor :</h3>
+                <div class="progress-container">
+                    <div id="overall-progress-bar" class="progress-bar" style="width: 0%;"></div>
+                    <span id="overall-progress-text" class="progress-text">0%</span>
+                </div>
+
+                <form id="user-info-form">
+                    <div class="form-group">
+                        <label for="lastName">Nom :</label>
+                        <input type="text" id="lastName" placeholder="Votre nom">
+                    </div>
+                    <div class="form-group">
+                        <label for="firstName">Prénom :</label>
+                        <input type="text" id="firstName" placeholder="Votre prénom">
+                    </div>
+                    <div class="form-group">
+                        <label for="dob">Date de Naissance :</label>
+                        <input type="date" id="dob">
+                    </div>
+                    <div class="form-group">
+                        <label for="startDate">Début Formation :</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="endDate">Fin Formation :</label>
+                        <input type="date" id="endDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="examDate">Date Examen :</label>
+                        <input type="date" id="examDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="resultsDate">Retour Résultats :</label>
+                        <input type="date" id="resultsDate">
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sections pour les Blocs 1, 2, 3 et CDO (le contenu sera généré dynamiquement par JavaScript) -->
+            <section id="B1-content" class="tab-content"></section>
+            <section id="B2-content" class="tab-content"></section>
+            <section id="B3-content" class="tab-content"></section>
+            <section id="CDO-content" class="tab-content"></section>
+        </main>
+    </div>
+
+    <!-- Bouton "Retour en haut" -->
+    <button id="scroll-to-top" title="Retour en haut">⬆️</button>
+
+    <script>
+        // script.js
+
+        // Données brutes de la formation Bachelor Développeur d'application Python
+        const rawPythonBachelorData = [
+            "Bachelor Développeur d'application Python 2022-2027",
+            "B1 - Bloc : Conception et spécification d'une solution digitale",
+            "B1_M01_ Module : Bienvenue",
+            "B1_M01_001_Guide_du_bloc_Conception_et_specification_d'une_solution_digitale",
+            "B1_M01_002_Comment_et_pourquoi_se_former_a_la_conception_et_specification_d'une_solution_digitale",
+            "B1_M02_ Module : Analyser les besoins client et identifier les solutions adaptées",
+            "B1_M02_001_Comment_et_pourquoi_se_former_a_la_conception_et_specification_d'une_solution_digitale",
+            "B1_M02_002_La_veille_et_l'innovation",
+            "B1_M02_003_Les_modes_d'innovation",
+            "B1_M02_004_Les_entreprises_et_l'innovation",
+            "B1_M02_005_La_creativite,_moteur_de_l'innovation",
+            "B1_M02_006_Panorama_des_techniques_de_creativite",
+            "B1_M02_007_L'ecosysteme_d'un_projet_digital",
+            "B1_M02_008_Etude_comparative,_le_benchmark_des_solutions_existantes",
+            "B1_M02_009_Definir_la_cible_de_la_solution_digitale",
+            "B1_M02_010_Les_principaux_acteurs_d’un_projet_digital _ la_maitrise_d’oeuvre",
+            "B1_M02_011_Les_principaux_acteurs_d’un_projet_digital _ la_maitrise_d’ouvrage",
+            "B1_M02_012_Identifier_les_parties_prenantes",
+            "B1_M02_013_Etablir_la_gouvernance_du_projet,_definir_les_roles_et_les_responsabilites",
+            "B1_M02_014_Comprendre_les_enjeux_et_les_retombees_d’un_projet",
+            "B1_M02_015_Le_cahier_des_charges _ l'expression_du_besoin",
+            "B1_M03_ Module : Définir les options techniques de la solution digitale",
+            "B1_M03_001_Les_specificites_du_projet_digital",
+            "B1_M03_002_Le_recueil_et_l'analyse_des_besoins",
+            "B1_M03_003_Definir_la_solution_et_le_projet_cibles",
+            "B1_M03_004_Definir_les_objectifs_et_faire_valider_l’opportunite_du_projet",
+            "B1_M03_005_Le_choix_technologique_de_la_solution",
+            "B1_M03_006_Le_cahier_des_charges_technique _ detailler_la_mise_en_oeuvre",
+            "B1_M03_007_Le_cahier_des_charges_technique _ du_besoin_a_la_solution_technique",
+            "B1_M03_008_Le_cahier_des_charges_technique _ description_fonctionnelle_et_technique",
+            "B1_M03_009_La_presentation_et_la_validation_de_sa_solution",
+            "B1_M03_010_L'utilisation_en_interne_du_CDC",
+            "B1_M04_ Module : Réaliser une maquette avec Figma",
+            "B1_M04_001_Prendre_en_main_Figma_et_son_interface",
+            "B1_M04_002_Importer_et_exporter_des_fichiers_sur_Figma",
+            "B1_M04_003_Creer_des_composants_sur_Figma",
+            "B1_M04_004_Utiliser_les_composants_animes_sur_Figma",
+            "B1_M04_005_Creer_un_design_responsive_sur_Figma",
+            "B1_M04_006_Creer_un_prototype,_le_partager_et_l'exporter_avec_Figma",
+            "B1_M04_007_Prendre_en_compte_l'accessibilite_visuelle_sur_Figma",
+            "B1_M04_008_Collaborer_avec_Figma",
+            "B1_M04_009_Projet _ Realiser_la_maquette_d'une_application_web_responsive",
+            "B1_M05_ Module : Définir la méthodologie, la roadmap, les ressources et les livrables",
+            "B1_M05_001_Introduction_a_l'organisation_d'un_projet_digital",
+            "B1_M05_002_Methodologie_pour_piloter_un_projet_digital _ une_demarche_iterative",
+            "B1_M05_003_Le_role_du_chef_de_projet_digital",
+            "B1_M05_004_Les_modes_de_gestion_de_projet_dits_\"classiques\"",
+            "B1_M05_005_Les_methodologies_agiles",
+            "B1_M05_006_Les_processus_et_les_disciplines_de_la_gestion_de_projet_selon_le_PMBOK",
+            "B1_M05_007_Les_acteurs_et_les_ressources_du_projet",
+            "B1_M05_008_La_premiere_decoupe_du_projet",
+            "B1_M05_009_La_construction_du_planning",
+            "B1_M05_010_La_gestion_du_budget_du_projet",
+            "B1_M05_011_La_gestion_des_risques",
+            "B1_M05_012_La_communication_autour_du_projet",
+            "B1_M06_ Module : Concevoir une solution digitale",
+            "B1_M06_001_La_realisation_d'une_etude_d'opportunite",
+            "B1_M06_002_Le_role_de_la_note_de_cadrage",
+            "B1_M06_003_L'etude_de_faisabilite",
+            "B1_M06_004_L'analyse_des_risques",
+            "B1_M06_005_L'analyse_fonctionnelle",
+            "B1_M06_006_Les_outils_essentiels_a_la_proposition_d’une_solution_optimale",
+            "B1_M06_007_Proposer_une_solution_optimale_en_termes_de_cout",
+            "B1_M06_008_Proposer_une_solution_optimale_en_termes_de_performance_attendue",
+            "B1_M06_009_Proposer_une_solution_optimale_en_termes_de_perennite",
+            "B1_M06_010_L'utilite_du_suivi_de_la_performance",
+            "B1_M06_011_Les_indicateurs_de_suivi_selon_les_objectifs",
+            "B1_M06_012_La_construction_d'un_tableau_de_bord_operationnel",
+            "B1_M07_ Module : Découvrir les méthodologies de gestion de projets agiles",
+            "B1_M07_001_Les_methodologies_agiles",
+            "B1_M07_002_Introduction_a_la_methode_Scrum",
+            "B1_M07_003_Presentation_du_diagramme_de_Gantt",
+            "B1_M07_004_Etude_fictive_d'un_projet _ concevoir_un_projet_digital_en_proposant_une_solution_optimale",
+            "B1_M08_ Module : Concevoir l’architecture logicielle de la solution",
+            "B1_M08_001_L’architecture_en_appels_et_retours",
+            "B1_M08_002_L’architecture_en_couches",
+            "B1_M08_003_L’architecture_centree_sur_les_donnees",
+            "B1_M08_004_L’architecture_en_flot_de_donnees",
+            "B1_M08_005_L’architecture_orientee_objets",
+            "B1_M08_006_L’architecture_orientee_agents",
+            "B1_M09_ Module : Comprendre la spécification fonctionnelle",
+            "B1_M09_001_Comprendre_les_objectifs_de_la_specification_fonctionnelle",
+            "B1_M09_002_Comment_rediger_une_specification_fonctionnelle",
+            "B1_M10_ Module : Élaborer un cahier des charges fonctionnel",
+            "B1_M10_001_Le_cahier_des_charges_fonctionnel _ le_contexte_du_projet_et_ses_enjeux",
+            "B1_M10_002_Le_cahier_des_charges_fonctionnel _ la_portee_de_la_solution",
+            "B1_M10_003_Le_cahier_des_charges_fonctionnel _ les_contraintes",
+            "B1_M10_004_Le_cahier_des_charges_fonctionnel _ les_parcours_utilisateurs",
+            "B1_M10_005_Le_cahier_des_charges_fonctionnel _ les_fonctionnalites_cles_et_les_specifications",
+            "B1_M10_006_Le_cahier_des_charges_fonctionnel _ l'approche_creative",
+            "B1_M10_007_Le_cahier_des_charges_fonctionnel _ l'organisation_du_projet",
+            "B1_M10_008_Creation_d'un_cahier_des_charges",
+            "B1_M11_ Module : Définir les objectifs SMART de sa solution digitale",
+            "B1_M11_001_La_validation_de_la_solution",
+            "B1_M11_002_Le_droit_du_web",
+            "B1_M11_003_Definition_du_droit_numerique",
+            "B1_M11_004_Les_responsabilites_des_intervenants",
+            "B1_M11_005_Le_droit_penal_de_l'informatique",
+            "B1_M11_006_L'informatique_sur_le_lieu_de_travail",
+            "B1_M11_007_La_legislation_comparee",
+            "B1_M11_008_L'informatique_et_le_droit_public",
+            "B1_M11_009_Le_cadre_juridique_du_e-commerce",
+            "B1_M11_010_Les_textes_de_reference",
+            "B2 - Bloc : Gestion, pilotage et testing d'une Solution Digitale",
+            "B2_M01_ Module : Bienvenue",
+            "B2_M01_001_Guide_du_bloc_Gestion,_pilotage_et_testing_d'une_Solution_Digitale",
+            "B2_M01_002_Comment_et_pourquoi_se_former_a_la_gestion,_pilotage_et_testing_d'une_Solution_Digitale",
+            "B2_M02_ Module : Utiliser l'outil Agile : Scrum",
+            "B2_M02_001_Le_manifeste_Agile_et_la_theorie_de_Scrum",
+            "B2_M02_002_L'equipe_Scrum",
+            "B2_M02_003_La_valeur_et_le_product_backlog",
+            "B2_M02_004_La_gestion_des_iterations_en_Scrum",
+            "B2_M02_005_La_gestion_des_flux_de_travail_et_de_valeur",
+            "B2_M02_006_La_chaine_d'integration_et_de_livraisons_continues",
+            "B2_M02_007_Les_regles_d'equipe",
+            "B2_M02_008_Les_evenements_Agile_vus_par_le_developpeur",
+            "B2_M03_ Module : Utiliser l'outil Agile : Kanban",
+            "B2_M03_001_Comprendre_Kanban",
+            "B2_M03_002_Pratiquer_Kanban_avec_ses_equipes",
+            "B2_M04_ Module : Manager et piloter les tâches avec ses équipes projet grâce à TRELLO",
+            "B2_M04_001_Decouverte_des_offres_Trello",
+            "B2_M04_002_Creer_un_compte_Trello",
+            "B2_M04_003_Configurer_un_espace_de_travail",
+            "B2_M04_004_Contenu_d'un_projet_Trello",
+            "B2_M04_005_Les_niveaux_de_visibilite_d'un_tableau",
+            "B2_M04_006_Inviter_un_membre_a_un_tableau",
+            "B2_M04_007_Ajouter_un_membre_a_une_carte",
+            "B2_M04_008_Gerer_les_membres_d'un_espace_de_travail",
+            "B2_M04_009_Parametrer_un_tableau",
+            "B2_M04_010_Gerer_les_listes",
+            "B2_M04_011_Ajouter_des_dates_a_une_carte",
+            "B2_M04_012_Les_actions_de_la_carte",
+            "B2_M04_013_Creer_une_checklist",
+            "B2_M04_014_Suivre_l'avancement_d'une_checklist",
+            "B2_M04_015_Decouvrir_les_Power-ups",
+            "B2_M04_016_Utiliser_un_Power-up _ Google_Drive",
+            "B2_M04_017_Application_-_Cas_pratique_Trello",
+            "B2_M05_ Module : Manager et piloter les tâches avec ses équipes projet grâce à JIRA",
+            "B2_M05_001_Decouvrir_JIRA",
+            "B2_M05_002_Apprendre_JIRA",
+            "B2_M05_003_Les_methodologies_agiles_avec_JIRA",
+            "B2_M05_004_JIRA_pour_les_equipes",
+            "B2_M05_005_JIRA_pour_les_administrateurs",
+            "B2_M05_006_Utiliser_JIRA_avec_Gitlab",
+            "B2_M06_ Module : Gérer son projet avec GanttProject",
+            "B2_M06_001_Apprendre_a_utiliser_Gantt_project",
+            "B2_M06_002_Cadrer_le_projet",
+            "B2_M06_003_Construire_le_plan_de_projet",
+            "B2_M06_004_Creation_des_dependances",
+            "B2_M06_005_Gerer_les_affichages",
+            "B2_M06_006_Le_reseau_du_projet",
+            "B2_M06_007_Gerer_les_ressources",
+            "B2_M06_008_Le_suivi_de_projet",
+            "B2_M06_009_Les_outils_d'impression_et_d'exportation",
+            "B2_M06_010_Application_-Gestion_de_projet-_GanttProject",
+            "B2_M07_ Module : Comprendre la modélisation UML",
+            "B2_M07_001_Introduction_a_la_modelisation_conceptuelle_de_donnees_avec_UML",
+            "B2_M07_002_Le_diagramme_de_classe",
+            "B2_M07_003_Les_diagrammes_d'objets",
+            "B2_M07_004_Les_diagrammes_de_composants",
+            "B2_M07_005_Les_diagrammes_de_deploiement",
+            "B2_M07_006_Les_diagrammes_des_paquets",
+            "B2_M07_007_Les_diagrammes_de_structure_composite",
+            "B2_M07_008_Les_diagrammes_de_profils",
+            "B2_M07_009_Diagrammes_de_cas_d'utilisation_UML_(UML_use_case_diagram)",
+            "B2_M07_010_Les_diagrammes_etats-transitions",
+            "B2_M07_011_Les_diagrammes_d'activite",
+            "B2_M07_012_Les_diagrammes_de_sequence",
+            "B2_M07_013_Les_diagrammes_de_communication",
+            "B2_M07_014_Les_diagrammes_global_d'interaction",
+            "B2_M07_015_Les_diagrammes_de_temps",
+            "B2_M07_016_Methodologie_agile_et_modelisation_a_l'aide_d'UML",
+            "B2_M08_ Module : Tester son application Web",
+            "B2_M08_001_Les_test_unitaires",
+            "B2_M08_002_Le_test_fonctionnel",
+            "B2_M08_003_Les_tests_End_2_End",
+            "B2_M08_004_Les_test_de_deploiements _ A/B_Testing,_evaluation_utilisateurs_et_metiers",
+            "B2_M08_005_Les_Niveaux_de_test",
+            "B2_M08_006_Les_Tests_des_composants",
+            "B2_M08_007_Les_tests_d’integration_du_systeme",
+            "B2_M08_008_La_mise_en_place_de_l'integration_continue_(CI)",
+            "B2_M08_009_La_mise_en_place_de_la_livraison_ou_deploiement_continu_(CD)",
+            "B2_M08_010_La_lecture_d'un_rapport_statistique_de_classification",
+            "B2_M09_ Module : Réaliser des tests fonctionnels",
+            "B2_M09_001_Les_tests_unitaires_avec_PHPUnit",
+            "B2_M09_002_Les_tests_fonctionnels_avec_WebTestCase_et_Panther",
+            "B2_M09_003_Les_tests_unitaires_avec_les_mocks",
+            "B2_M09_004_Le_Test_Driven_Development",
+            "B2_M09_005_Les_services",
+            "B2_M09_006_L'Ajax_avec_Axios_et_Symfony",
+            "B2_M09_007_Tests_d'integration_et_recette_fonctionnelle",
+            "B2_M09_008_Mesurer_son_application",
+            "B2_M09_009_La_realisation_d'un_test_fonctionnel",
+            "B2_M10_ Module : Proposer des solutions suite à un audit",
+            "B2_M10_001_La_resolution_d'une_situation_critique_pour_la_survie_du_projet",
+            "B2_M10_002_Le_suivi_des_indicateurs_qualite_et_amelioration_continue",
+            "B2_M10_003_Concevoir_la_solution_grace_au_Design_Thinking",
+            "B2_M10_004_Design_Thinking _ La_phase_d’empathie,_la_comprehension_du_besoin",
+            "B2_M10_005_Design_Thinking _ Definir_la_problematique",
+            "B2_M10_006_Design_Thinking _ la_phase_d’ideation",
+            "B2_M10_007_Design_Thinking _ La_phase_de_prototypage_de_la_solution",
+            "B2_M10_008_Design_thinking _ La_phase_de_test_de_la_solution",
+            "B3 - Bloc : Developpement d'une solution digitale avec Python",
+            "B3_M01_ Module : Introduction au Parcours Python",
+            "B3_M01_001_Guide_du_bloc_Developpement_d'une_solution_digitale_avec_Python",
+            "B3_M01_002_Comment_et_pourquoi_se_former_au_developpement_d'une_solution_digitale_Python",
+            "B3_M02_ Module : Piloter la production de contenus digitaux",
+            "B3_M02_001_Introduction_a_la_production_de_contenus_digitaux",
+            "B3_M02_002_La_creation_de_contenu_digital_en_adequation_avec_sa_cible",
+            "B3_M02_003_L'orientation_artistique_et_le_brief_creatif",
+            "B3_M02_004_La_gestion_de_la_production_de_contenus_digitaux",
+            "B3_M02_005_La_mise_en_place_operationnelle_de_sa_strategie_de_production_de_contenus",
+            "B3_M02_006_La_proposition_de_production_de_contenu",
+            "B3_M02_007_Le_workflow",
+            "B3_M03_ Module : Créer un site web avec HTML, CSS et le Framework Bootstrap",
+            "B3_M03_001_Introduction_HTML_et_CSS",
+            "B3_M03_002_Syntaxe_generale_de_HTML",
+            "B3_M03_003_L'organisation_du_texte",
+            "B3_M03_004_Un_langage_hypertexte",
+            "B3_M03_005_Le_multimedia_en_HTML",
+            "B3_M03_006_Introduction_a_CSS3 _ Hello_world",
+            "B3_M03_007_CSS3 _ Le_stylage_du_texte",
+            "B3_M03_008_La_structuration_logique_en_HTML5_et_le_modele_de_boites_en_CSS3",
+            "B3_M03_009_Les_selecteurs_CSS",
+            "B3_M03_010_La_mise_en_page_avec_CSS",
+            "B3_M03_011_La_creation_de_tableaux",
+            "B3_M03_012_La_creation_de_formulaires",
+            "B3_M03_013_Layout_avec_CSS_Grid",
+            "B3_M03_014_Les_effets_avances_de_CSS",
+            "B3_M03_015_Utiliser_des_documentations_CSS",
+            "B3_M03_016_Le_responsive_design",
+            "B3_M03_017_Valider_la_qualite_de_son_site",
+            "B3_M03_018_L'installation_et_la_prise_en_main_du_framework_Bootstrap _ Hello_world",
+            "B3_M03_019_La_grille_bootstrap",
+            "B3_M03_020_Les_elements_bootstrap",
+            "B3_M03_021_Les_composants_bootstrap",
+            "B3_M03_022_Ouverture_vers_d'autres_framework_CSS",
+            "B3_M03_023_SASS",
+            "B3_M03_024_Le_referencement_des_sites_Web",
+            "B3_M03_025_Deployer_son_site_sur_le_Web",
+            "B3_M04_ Module : Les fondamentaux de JavaScript (facultatif)",
+            "B3_M04_001_Introduction_a_javascript",
+            "B3_M04_002_Syntaxe_et_integration_de_JS",
+            "B3_M04_003_Les_variables_en_JS",
+            "B3_M04_004_Les_operateurs",
+            "B3_M04_005_Structures_de_controle_en_JS",
+            "B3_M04_006_Les_boucles",
+            "B3_M04_007_Les_fonctions_en_JS",
+            "B3_M04_008_Les_types_de_donnees",
+            "B3_M04_009_L'objet_JavaScript_Number",
+            "B3_M04_010_Les_objets_JavaScrip_String_et_Array",
+            "B3_M04_011_Les_objets_JS",
+            "B3_M04_012_Les_classes_et_l'instanciation_d'objet",
+            "B3_M04_013_L'objet_Date",
+            "B3_M04_014_Introduction_au_Document_Object_Model",
+            "B3_M04_015_Projet _ formulaire_dynamique_avec_JS",
+            "B3_M05_ Module : Programmer avec Javascript",
+            "B3_M05_001_JS_Browser_BOM_(window_-screen-Location-_History,_etc)",
+            "B3_M05_002_Fonction_asynchrone_et_callback",
+            "B3_M05_003_Le_format_JSON_et_AJAX",
+            "B3_M05_004_Les_promesses",
+            "B3_M05_005_Decouverte_des_patrons_de_conception",
+            "B3_M05_006_JavaScript_Events",
+            "B3_M05_007_Introduction_et_installation_de_TypeScript",
+            "B3_M05_008_Type_de_donnee_avec_TypesScript",
+            "B3_M05_009_Donnees_avancee_avec_TypeScript",
+            "B3_M05_010_L'objet_avec_TypeScript",
+            "B3_M05_011_JavaScript_Graphics",
+            "B3_M05_012_JavaScript_Canvas",
+            "B3_M05_013_La_Gestion_d'erreur",
+            "B3_M05_014_Debug",
+            "B3_M05_015_Les_bonnes_pratiques_de_la_programmation_avec_JS",
+            "B3_M05_016_Projet _ Memory_game",
+            "B3_M06_ Module : Créer et administrer une base de données relationnelle",
+            "B3_M06_001_Introduction_generale_aux_bases_de_donnees,_notion_de_SGBDR",
+            "B3_M06_002_Modele_conceptuel_de_donnees_et_modele_logique_de_donnees",
+            "B3_M06_003_Les_diagrammes_fonctionnels",
+            "B3_M06_004_Introduction_au_passage_UML-Relationnel",
+            "B3_M06_005_Creation_et_alimentation_de_bases_de_donnees_SQL",
+            "B3_M06_006_L'interrogation_de_bases_de_donnees_SQL",
+            "B3_M06_007_Decouvrez_un_autre_SGBDR _ PostgreSQL",
+            "B3_M06_008_Connexion_a_la_base_de_donnees_en_PHP",
+            "B3_M06_009_PHP/PDO _ acces_en_lecture/ecriture",
+            "B3_M06_010_Les_requetes_SQL",
+            "B3_M06_011_Les_fonctions_SQL",
+            "B3_M06_012_Les_jointures_SQL",
+            "B3_M06_013_Gerer_les_acces_des_utilisateurs_au_niveau_PHP_et_BD",
+            "B3_M06_014_Decouverte_d'un_ORM_PHP",
+            "B3_M06_015_Projet _ Creer_et_administrer_une_base_de_donnees",
+            "B3_M07_ Module : Créer et administrer une base de données non relationnelle",
+            "B3_M07_001_Introduction_NOSQL",
+            "B3_M07_002_Introduction_a_MongoDB",
+            "B3_M08_ Module : Développer une application web avec Python",
+            "B3_M08_001_L'interpreteur_de_commande_Python",
+            "B3_M08_002_Environnements_de_travail",
+            "B3_M08_003_Les_variables_et_types_de_donnees",
+            "B3_M08_004_Chaine_de_caracteres_en_Python",
+            "B3_M08_005_Structures_de_controle",
+            "B3_M08_006_Les_structures_de_donnees_en_Python",
+            "B3_M08_007_Structure_d'un_programme_-_fonctions",
+            "B3_M08_008_Ameliorer_la_qualite_du_code",
+            "B3_M08_009_Structure_d'un_programme_-_modules",
+            "B3_M08_010_Ameliorer_la_qualite_du_code_-_les_tests_unitaires",
+            "B3_M08_011_Notion_theorique_de_classe",
+            "B3_M08_012_Constructeur_et_mot-cle_self",
+            "B3_M08_013_Les_methodes_speciales",
+            "B3_M08_014_L'heritage",
+            "B3_M08_015_La_notion_de_decorateur_en_Python",
+            "B3_M08_016_Gestion_du_temps_en_Python",
+            "B3_M08_017_Mathematiques_en_Python",
+            "B3_M08_018_Notebooks_python",
+            "B3_M08_019_Notions_avancees_de_visualisation",
+            "B3_M08_010_Gestion_des_fichiers_en_Python",
+            "B3_M08_021_Les_Requetes_HTTP",
+            "B3_M08_022_Les_bases_de_donnees_relationnelles_et_Python",
+            "B3_M08_023_Notion_d'ORM_(object-relational_mapping)",
+            "B3_M08_024_Cadre_theorique_de_Flask",
+            "B3_M08_025_Le_moteur_de_template_Jinja",
+            "B3_M08_026_Deploiement_en_ligne_du_site_Flask",
+            "B3_M08_027_Cadre_theorique_de_Django",
+            "B3_M08_028_Les_modeles_en_Django",
+            "B3_M08_029_Les_vues_en_Django",
+            "B3_M08_030_API_REST_en_Python",
+            "B3_M08_031_La_presentation_des_donnees_et_des_librairies",
+            "B3_M08_032_La_librairie_numpy",
+            "B3_M08_033_La_librairie_pandas _ premiere_approche",
+            "B3_M08_034_Aller_plus_loin_avec_la_librairie_pandas",
+            "B3_M08_035_La_librairie_matplotlib",
+            "B3_M08_036_La_librairie_Seaborn",
+            "B3_M08_037_La_librairie_Bokeh_et_Folium",
+            "B3_M08_038_La_data_visualisation_avec_Streamlit",
+            "B3_M08_039_Des_presentations_de_resultats_impactantes",
+            "B3_M08_040_Application _ Developper_une_application_web_avec_Python",
+            "B3_M09_ Module : Développer une application mobile avec React Native",
+            "B3_M09_001_Le_developpement_Mobile",
+            "B3_M09_002_Introduction_a_React_Native _ l'outil_Expo",
+            "B3_M09_003_Les_bases_de_React_Native",
+            "B3_M09_004_Les_composants_React_Native",
+            "B3_M09_005_Les_props_et_les_states",
+            "B3_M09_006_Style_et_mise_en_page_avec_Flexbox",
+            "B3_M09_007_Du_code_different_en_fonction_de_la_plateforme",
+            "B3_M09_008_L'utilisation_de_Redux",
+            "B3_M09_009_Les_extensions_de_Redux",
+            "B3_M09_010_L'organisation_d'une_application_React_Native",
+            "B3_M09_011_La_navigation_avec_React_Native",
+            "B3_M09_012_Les_differents_types_de_navigators",
+            "B3_M09_013_L'animation_avec_React_Native",
+            "B3_M09_014_Installer_les_emulateurs",
+            "B3_M09_015_Utiliser_une_base_donnees_locale _ SQLITE",
+            "B3_M09_016_Les_APIs_React_Native_et_modules_natifs",
+            "B3_M09_017_Le_debugging",
+            "B3_M09_018_Le_deploiement_d'une_application_sur_les_stores",
+            "B3_M09_019_Creer_une_application_React_Native_sans_Expo",
+            "B3_M09_020_Projet_-_Developper_une_application_mobile_avec_React_Native",
+            "B3_M10_ Module : Concevoir une API",
+            "B3_M10_001_Presentation_des_API",
+            "B3_M10_002_Concevoir_une_API",
+            "B3_M10_003_Gerer_les_acces_a_une_API",
+            "B3_M11_ Module : Utiliser des API",
+            "B3_M11_001_Les_API_d'authentification",
+            "B3_M11_002_Les_API_Google_/_AWS",
+            "B3_M11_003_Les_API_de_paiement",
+            "B3_M11_004_Application _ Realiser_une_application_web",
+            "B3_M12_ Module : Utiliser un outil de gestion de version de code source",
+            "B3_M12_001_Introduction_a_la_ligne_de_commande",
+            "B3_M12_002_Introduction_a_Git_et_Github",
+            "B3_M12_003_Les_bases",
+            "B3_M12_004_Les_interactions_avec_le_depot_distant",
+            "B3_M12_005_Naviguer_dans_l'historique",
+            "B3_M12_006_La_gestion_des_branches",
+            "B3_M12_007_Les_branches_avec_Git_-_Rebaser",
+            "B3_M12_008_Les_bonnes_pratiques",
+            "B3_M12_009_Projet_-_Utiliser_Git_et_Github_pour_gerer_son_code_source",
+            "B3_M12_010_Introduction_a_Gitlab",
+            "B3_M13_ Module : Maintenir et documenter son projet",
+            "B3_M13_001_Ameliorer_sa_solution",
+            "B3_M13_002_La_documentation_pour_l'utilisateur",
+            "B3_M13_003_Le_pentest",
+            "B3_M13_004_Gestion_de_la_dette_technique",
+            "B3_M13_005_Documentation_de_l'architecture_et_du_code",
+            "B3_M13_006_Application _ Versionner_et_ameliorer_sa_solution_en_continu"
+        ];
+
+        // Données brutes de la formation Gestion de Projets de Transformation et d'Innovation (CDO)
+        const rawCDOData = [
+            "Formation - Gestion de Projets de Transformation et d'Innovation",
+            "Ce document présente une vue d'ensemble des modules de formation et des critères d'évaluation pour les blocs B1 à B6.",
+            "B1 : Animer un processus de problématisation et d’idéation à partir d'une analyse des besoins clients",
+            "Modules", // This line needs to be skipped by parser
+            "B1_M1 : Analyser les besoins de clients internes/externes",
+            "B1_M1_001 La place de la stratégie numérique dans la stratégie globale de l'entreprise",
+            "B1_M1_002 L'environnement technologique et son impact sur l'entreprise",
+            "B1_M1_003 La culture et les valeurs de l'entreprise",
+            "B1_M1_004 Les études de marché",
+            "B1_M1_005 La notion de concurrence et diversité concurrentielle",
+            "B1_M1_006 Le benchmark digital",
+            "B1_M1_007 Le recueil et l'analyse des besoins",
+            "B1_M1_008 Identifier et comprendre le client et sa demande",
+            "B1_M2 : Élaborer un dispositif de veille scientifique, technique, technologique, réglementaire, sectorielle et concurrentielle",
+            "B1_M2_001 La démarche de veille",
+            "B1_M2_002 La veille technologique : sources, référents, outils et bonnes pratiques",
+            "B1_M2_003 La veille concurrentielle et sectorielle",
+            "B1_M2_004 Les autres types de veille",
+            "B1_M2_005 Les matrices de veille",
+            "B1_M2_006 L'évaluation de la fiabilité du dispositif de veille",
+            "B1_M3 : Interpréter et articuler une problématique en matière de projet d’innovation et/ou de transformation à un commanditaire",
+            "B1_M3_001 La problématique d'innovation ou de transformation",
+            "B1_M3_002 Orienter le projet d'innovation sur le client final",
+            "B1_M4 : Identifier et analyser l’ensemble des risques pour la réussite du projet",
+            "B1_M4_001 Analyse des contraintes dans la mise en œuvre d'un projet",
+            "B1_M4_002 Analyse des risques d'un projet",
+            "B1_M4_003 Analyse de l'impact d'un projet",
+            "B1_M5 : Animer un processus créatif de production, développement et communication",
+            "B1_M5_001 Apprendre à générer des idées",
+            "B1_M5_002 Design Thinking : définir la problématique",
+            "B1_M5_003 Design Thinking : La phase d’idéation",
+            "B1_M5_004 Design Thinking : La phase de prototypage de la solution",
+            "B1_M5_005 Design Thinking : La phase d'itération",
+            "B1_M5_006 Animer un atelier de brainstorming",
+            "B1_M5_007 Préparer et présenter un dossier de conception",
+            "B1_M6 : Évaluer l’adéquation des pistes créatives aux besoins des utilisateurs finaux",
+            "B1_M6_001 La complémentarité études qualitatives / études quantitatives",
+            "B1_M6_002 Les études qualitatives",
+            "B1_M6_003 La mise en œuvre d'études qualitatives",
+            "B1_M6_004 Les types d'études quantitatives",
+            "B1_M6_005 La réalisation d'une enquête",
+            "B1_M6_006 Les méthodes d'échantillonnage",
+            "B1_M6_007 Les études à l'épreuve du numérique",
+            // Criteria will be skipped by the parser
+            "Critères d'évaluation",
+            "C1.1 : Analyse des besoins de clients internes/externes",
+            "⭐ Démontrer la bonne utilisation de grilles de lecture issues de plusieurs disciplines (sciences humaines et sociales, sciences du design, marketing, management,...) ",
+            "⭐ Identification des enjeux et des forces sous-jacentes à la demande.",
+            "⭐ Démontrer sa compréhension de la culture d'entreprise et du positionnement du commanditaire, et leur influence sur les enjeux rencontrés.",
+            "⭐ Démontrer la maîtrise des méthodologies d'entretiens, de questionnements et de reformulation.",
+            "C1.2 : Élaborer un dispositif de veille",
+            "⭐ Présentation d'une cartographie des principaux domaines de veille exposant la finalité générale, les objectifs précis et les moyens mobilisés.",
+            "⭐ Démontrer la pertinence des outils de veille utilisés au regard des objectifs recherchés.",
+            "⭐ Démontrer la pertinence et la fiabilité des sources utilisées.",
+            "⭐ Synthétiser l'information et démontrer sa capacité à la restituer.",
+            "⭐ Démontrer l'intérêt des informations complémentaires recherchées.",
+            "C1.3 : Interpréter et articuler une problématique",
+            "⭐ Au travers de sa formulation, le cadre d'intervention et les enjeux doivent être transparaître de manière claire et concise de façon à ce que le lecteur puisse déjà avoir une idée sur les portées et limites de l'étude.",
+            "⭐ La possibilité de travailler sur le sujet prédéfini se démontre dans l'énonciation de la problématique.",
+            "⭐ Le respect de l'équilibre entre l'exploration et la quête d'innovation est impératif.",
+            "⭐ Démontrer l'intérêt de la problématique au regard de la culture d'entreprise, des besoins préalablement identifiés, de son positionnement, et des enjeux rencontrés.",
+            "C1.4 : Identifier et analyser l'ensemble des risques",
+            "⭐ Démontrer sa connaissance des concepts et méthodes de gestion des risques.",
+            "⭐ Définir une politique de gestion des risques réaliste au regard du contexte.",
+            "⭐ Les événements susceptibles de représenter un risque pour le projet sont identifiés de manière exhaustive.",
+            "⭐ Démontrer sa maîtrise des outils de gestion des risques (modèle de cotation de la gravité).",
+            "⭐ Les préconisations en matière de gestion des risques sont cohérentes et pertinentes.",
+            "C1.5 : Animer un processus créatif",
+            "⭐ Le candidat présente de façon ludique l'atelier et explicite les règles et la méthodologie de déploiement. L'explication est claire et compréhensible pour un public néophyte.",
+            "⭐ La méthodologie et les outils utilisés permettent de favoriser la génération d'idées et de garantir le maintien d'une bonne atmosphère.",
+            "⭐ Le candidat démontre l'apport de la méthodologie par rapport au projet à mener. Il explicite et argumente son choix. Il démontre une prise de hauteur nécessaire.",
+            "C1.6 : Évaluer l'adéquation des pistes créatives aux besoins des utilisateurs finaux",
+            "⭐ Le candidat utilise des méthodologies de tests utilisateurs (quantitatifs ou qualitatifs) suivant des protocoles ad hoc adaptés.",
+            "⭐ Le candidat adopte une attitude d'apprentissage et ne cherche pas à défendre sa solution ou à influencer les réponses des utilisateurs.",
+            "⭐ Démontrer sa capacité à prendre en compte des éléments issus de la communication non verbale.",
+            "⭐ Le candidat documente les résultats de manière à en faciliter l'analyse.",
+            "B2 : Concevoir un projet de transformation et/ou d'innovation",
+            "B2_M1 : Elaborer la proposition de valeur d'un projet",
+            "Les fondamentaux d'une proposition de valeur",
+            "Les objectifs d'une proposition",
+            "de valeur",
+            "B2_M2 : définir l'organisation, les étapes et les besoins en ressources d'un projet",
+            "La planification d'un projet web",
+            "Le rôle de la note de cadrage",
+            "La rédaction d'un cahier des charges",
+            "Les différents acteurs du projet",
+            "Identifier et sélectionner les prestataires et les fournisseurs adaptés aux besoins du projet",
+            "La construction d'un tableau de bord opérationnel",
+            "B2_M3 : définir le modèle économique",
+            "Le budget numérique et les décisions d'investissement",
+            "Calculer la rentabilité d'un projet numérique",
+            "L'Executive Summary d'un projet d'innovation",
+            "B2_M4 : définir le business plan d'un projet de transformation et/ou d'innovation",
+            "La préparation et la structuration du business plan",
+            "La fonctionnalité économique et financière du business plan",
+            "quels chiffres dans une entreprise plan ?",
+            "B2_M5 : Défendre la solution sélectionnée/le projet de transformation",
+            "Présenter son Business Plan",
+            "Soutenir son business plan",
+            "La présentation écrite d'un projet",
+            "Des présentations de résultats impactantes",
+            "Critères d'évaluation du bloc 📝",
+            "C2.1 Élaborer la proposition de valeur",
+            "⭐ La proposition de valeur est pertinente car elle répond à la problématique définie.",
+            "⭐ Le candidat présente les avantages de l'offre face à la concurrence de façon synthétique et réaliste.",
+            "⭐ Il démontre que la proposition de valeur est unique et claire.",
+            "C2.2 définir l'organisation",
+            "⭐ Le candidat choisit et détaille une méthodologie de projet adaptée à l'organisation.",
+            "⭐ Démontrer sa maîtrise de la méthodologie de gestion de projet.",
+            "⭐ Il identifie correctement les parties intéressées et présente une gouvernance du projet efficace.",
+            "⭐ Il propose un compte rendu et un document de suivi pertinent (visuel, représentant les solutions sélectionnées, le rétroplanning et les livrables attendus).",
+            "C2.3 et C2.4 définir le modèle économique et le business plan",
+            "⭐ L'executive summary est synthétique, percutant, pédagogique et didactique.",
+            "⭐ Démontrer sa maîtrise de la structure d'un business plan complet (nom de l'entreprise, activité, valeurs, histoire, public cible, typologie du marché).",
+            "⭐ Les moyens nécessaires à la mise en œuvre du projet sont listés et sont réalistes.",
+            "⭐ L'évaluation des investissements et des charges globales est cohérente au regard des capacités de financements.",
+            "C2.5 Défendre la solution sélectionnée",
+            "⭐ Le candidat propose des préconisations pertinentes et démontre l'exploitation et la bonne interprétation des résultats des tests utilisateurs.",
+            "⭐ Le candidat respecte le cadre et le formalisme imposés.",
+            "⭐ La présentation est argumentée et convaincante.",
+            "B3 : Concevoir et mettre en œuvre une stratégie de communication interne/externe",
+            "B3_M1 : Identifier les cibles de communication internes / externes et les utilisateurs finaux",
+            "Identifier ses cibles",
+            "Les objectifs de communication",
+            "Les cibles en fonction des différents réseaux sociaux",
+            "La création des personas",
+            "B3_M2 : Concevoir et déployer une stratégie de communication à destination de cibles internes",
+            "La stratégie de communication : le positionnement",
+            "La stratégie de communication : Les objectifs",
+            "La stratégie de communication : Les cibles",
+            "La stratégie de communication : L'axe créatif",
+            "Le projet de communication",
+            "Fixer des objectifs SMART",
+            "Les outils de mesure de l'efficacité",
+            "La place de la conduite du changement",
+            "B3_M3 : Elaborer une stratégie de communication à destination de cibles externes",
+            "Le positionnement de communication",
+            "Le rôle du plan de communication",
+            "Les composantes du plan de communication",
+            "La définition des médias cibles",
+            "La budgétisation et le calendrier des actions",
+            "B3_M4 : Réaliser une campagne de communication créative",
+            "Les messages clés dans le cadre d'une communication efficace",
+            "Structurer son message",
+            "Production d'un message",
+            "Le storytelling",
+            "Les moyens et supports de communication",
+            "Les supports audiovisuels",
+            "Le multicanal et le mix marketing",
+            "Les outils de mesure de l'efficacité",
+            "Critères d'évaluation du bloc 📝",
+            "C3.1 Identifier les cibles de communication",
+            "⭐ Le candidat propose une identification de la cible complète (habitudes, persona, âge, besoins).",
+            "⭐ Il segmente la clientèle de manière pertinente.",
+            "⭐ La construction d'un personae synthétise de façon claire et concise les résultats de l'analyse de l'audience.",
+            "⭐ Les objectifs de la stratégie de communication sont définis et sont SMART.",
+            "C3.2 Concevoir et déployer une stratégie de communication à destination de cibles internes",
+            "⭐ Les actions de communication déployées permettent aux collaborateurs de s'approprier le projet.",
+            "⭐ Les indicateurs de résultats de la stratégie sont définis.",
+            "C3.3 Élaborer une stratégie de communication à destination de cibles externes",
+            "⭐ La stratégie de communication reflète une traduction créative de la proposition de valeur du projet.",
+            "⭐ Les objectifs de la stratégie sont définis et sont SMART.",
+            "⭐ Les axes de communication et les différents canaux sont définis et adaptés à la cible.",
+            "⭐ Le plan de communication est élaboré, avec des actions temporellement planifiées.",
+            "⭐ Le budget de la stratégie est défini et respecté.",
+            "B4 : Piloter un projet d' innovation et / ou de transformation jusqu'à la phase de rendu final",
+            "B4_M1 : Réaliser le prototypage des différentes pistes créatives",
+            "La phase d'idéation",
+            "Le prototypage de la solution",
+            "La réalisation de maquettes avec des prototypes UX",
+            "Introduction au parcours interactif et au prototypage",
+            "B4_M2 : Observer les utilisateurs pendant la phase test",
+            "Test utilisateur",
+            "Évaluation quantitative de la solution proposée",
+            "Évaluation qualitative de la solution proposée",
+            "Recueillir des informations sur les comportements utilisateurs",
+            "Élaborer les fiches d'observation",
+            "Construire les rapports le test",
+            "B4_M3 : Concevoir et réaliser une solution d'un projet d'innovation et/ou de transformation",
+            "La démarche qualité",
+            "La mesure de la qualité",
+            "Les tests qualité selon la nature des livrables",
+            "Normes et réglementations",
+            "Low tech",
+            "Présentation d'une maquette de solution d'innovation ou de transformation",
+            "B4_M4 : Piloter des revues de projet",
+            "La revue de projet dans le cycle de vie d'un projet",
+            "Les participants à la revue de projet",
+            "Animer des réunions structurées",
+            "Les outils d'une revue de projet",
+            "B4_M5 : Évaluer l'atteinte des objectifs du projet d'innovation et/ou de transformation",
+            "Le cahier des charges des livrables",
+            "Éléments et critères de mesure de l'expérience client",
+            "Le management de la qualité des projets",
+            "L'évaluation d'un projet : le bilan qualitatif",
+            "B4_M6 : Piloter une démarche d'amélioration continue",
+            "Le suivi des indicateurs qualité et continue",
+            "Organiser une gouvernance dans le cadre d'une démarche d'amélioration continue",
+            "Méthodologie pour piloter un projet numérique : une démarche itérative",
+            "Émettre des recommandations pour les futurs projets",
+            "Critères d'évaluation du bloc 📝",
+            "C4.1 Réaliser le prototypage",
+            "⭐ Prise en compte des informations qualitatives et quantitatives lors des recherches exploratoires pour la création des représentations de produits, de services, d'espace et d'identité.",
+            "⭐ Qualité et pertinence des représentations produites.",
+            "⭐ Pertinence des différents choix techniques, matériaux, données, ergonomie.",
+            "⭐ Créativité et choix esthétiques.",
+            "⭐ Pertinence des solutions proposées au regard du brief et de la démarche mise en œuvre.",
+            "C4.2 Observer les utilisateurs",
+            "⭐ Le candidat utilise des méthodologies de tests utilisateurs (quantitatifs ou qualitatifs) suivant des protocoles ad hoc adaptés.",
+            "⭐ Le candidat adopte une attitude d'apprentissage et ne cherche pas à défendre sa solution ou à influencer les réponses.",
+            "⭐ Démontrer sa capacité à prendre en compte des éléments issus de la communication non verbale.",
+            "⭐ Le candidat documente les résultats de manière à en faciliter l'analyse.",
+            "C4.3 Concevoir et réaliser une solution",
+            "⭐ Démontrer la prise en compte de plusieurs critères lors de l'évaluation d'une maquette de principe (fonctionnalités, ergonomie, réactions des utilisateurs).",
+            "⭐ Pertinence de l'application de la solution (utilité, utilisabilité et plaisir à l'usage).",
+            "C4.4 Piloter des revues de projet",
+            "⭐ Le candidat démontre que la revue de projet a été menée de manière complète et systématique à l'aide de documents.",
+            "⭐ Il démontre que la revue de projet a permis d'évaluer le respect des exigences qualité, d'identifier les problèmes et de proposer des solutions.",
+            "⭐ Les documents utilisés retracent l'évolution du projet, rappellent les objectifs et prennent en compte les aspects légaux et réglementaires.",
+            "C4.5 Évaluer l'atteinte des objectifs",
+            "⭐ Les indicateurs de suivi et de réussite du projet utilisés sont pertinents.",
+            "⭐ Le candidat démontre que le projet a été piloté avec le souci de respecter la problématique.",
+            "⭐ Il propose une évaluation globale du déroulé et de la réussite du projet.",
+            "⭐ Il propose une évaluation globale du déroulé et de la réussite du projet.",
+            "C4.6 Piloter une démarche d'amélioration continue",
+            "⭐ Le candidat explicite la façon dont il va mobiliser la direction générale et la gouvernance du projet.",
+            "⭐ La démarche itérative est explicitée et permet d'intégrer facilement des ajustements éventuels.",
+            "⭐ Le candidat identifie correctement les objectifs et les freins potentiels à la réalisation du projet, et apporte des réponses permettant de lever ces résistances aux changements.",
+            "B5 : Manager une équipe projet, une direction technique et/ou une équipe transverse",
+            "B5_M1 : Sélectionner les membres de l'équipe projet (internes et externes)",
+            "Recruter les compétences opérationnelles nécessaires à l'équipe projet numérique",
+            "Les compétences et talents",
+            "Typologie des organismes de prestataires",
+            "L'utilité du suivi de la performance",
+            "La performance et l'évaluation de la prestation",
+            "B5_M2 : Évaluer l'adéquation entre les profils des collaborateurs de l'équipe projet et le besoin en compétences",
+            "Mapper les compétences nécessaires au projet",
+            "Critères d'évaluation du bloc 📝",
+            "C5.1 et C5.2 Sélectionner et évaluer l'équipe",
+            "⭐ Le candidat traduit correctement les enjeux du projet et les compétences clés à maîtriser.",
+            "⭐ Il identifie des critères ayant permis de constituer une équipe (expérience, diplômes, aspirations).",
+            "⭐ Il évalue la performance de chaque membre et explicite les axes d'amélioration.",
+            "⭐ Explication claire du rôle de chacun et des ajustements mis en œuvre.",
+            "C5.3 Diriger une équipe projet",
+            "⭐ Le document doit expliquer de façon claire et pédagogique aux différentes parties implique le mode de fonctionnement et les conséquences de l'approche de gestion choisie.",
+            "⭐ Le candidat rend évidents les étapes de production de la solution et les ressources mobilisées.",
+            "⭐ Il décrit précisément le déroulement et la planification d'un cycle d'itération.",
+            "⭐ Il explicite les rôles des membres de l'équipe dans la mise en œuvre de l'approche.",
+            "B6 : Garantir la performance d'un projet de transformation et/ou d'innovation en matière de technique et/ou technologie",
+            "B6_M1 : Piloter un projet de transformation et/ou d'innovation en matière de technique et / ou technologie",
+            "du besoin à la solution technique",
+            "La construction du planning",
+            "Les principaux acteurs d'un projet numérique : la maîtrise d'œuvre",
+            "Les principaux acteurs d'un projet numérique : la maîtrise d'ouvrage",
+            "Établir la gouvernance du projet, définir les rôles et les responsabilités",
+            "B6_M2 : définir l'architecture technique adaptée au projet",
+            "Introduction aux architectures multicouches",
+            "Les design patterns",
+            "Les microservices et architecture distribuée",
+            "L'éco-conception dans l'architecture logicielle",
+            "L'offre de service d'un fournisseur de services Cloud",
+            "Les solutions SaaS et leurs implications architecturales",
+            "Les principes de sécurité en architecture",
+            "La réalisation de l'étude de faisabilité",
+            "Le cahier des charges technique : description fonctionnelle et technique",
+            "Le cahier des charges techniques : budget, délais et suivi",
+            "Rédiger un dossier technique d'architecture",
+            "B6_M3 : Tester sa solution digitale",
+            "La démarche qualité en développement",
+            "La démarche DevOps",
+            "La mise en place de l'intégration continue (CI)",
+            "La mise en place de la livraison ou déploiement continu (CD)",
+            "Les enjeux des plans de test",
+            "Élaborer un scénario de test",
+            "Mettre en place un environnement de test",
+            "Les outils et les stratégies des tests de sécurité",
+            "Planifier efficacement les tests",
+            "Valider les résultats des tests",
+            "Automatiser les tests en DevOps",
+            "B6_M4 : Émettre des préconisations quant à la résolution de problèmes techniques",
+            "La résolution d'une situation critique pour la survie du projet",
+            "Réaliser une analyse causale à laide d'entretiens et d'enquêtes terrain",
+            "La conception de la solution grâce au Design Thinking",
+            "Critères d'évaluation du bloc 📝",
+            "C6B.1 Piloter un projet de transformation et/ou d'innovation…",
+            "⭐ Il/elle démontre sa capacité à choisir une méthode et des outils de suivi de projet adaptés à sa nature et aux objectifs stratégiques prédéfinis.",
+            "⭐ Il/elle définit de façon exhaustive les livrables attendus (livrables fonctionnels, éditoriaux, graphiques, et d'intégration…)",
+            "⭐ Il présente un calendrier de déploiement de projet réaliste au vu du projet.",
+            "⭐ Le candidat présente un plan de coordination des acteurs complet comprenant l'animation de réunion, les temps forts type campagnes de communication/sensibilisation… Le plan de coordination est réaliste.",
+            "C6B.2 définir l'architecture technique adaptée…",
+            "⭐ Les nomenclatures utilisées doivent être impérativement univoques et homogènes.",
+            "⭐ Le document de spécifications fonctionnelles doit être structuré, hiérarchisé, lisible et s'appuyer sur des représentations graphiques dans le respect des bonnes pratiques et des normes du secteur.",
+            "⭐ Les enjeux d'évolutivité de la solution doivent être la clé des choix architecturaux et de l'expression de leur motivation dans le document.",
+            "C6B.3 Emettre des préconisations quant à la résolution de problèmes techniques…",
+            "⭐ Le candidat devra expliciter et valider au regard des connaissances et bonnes pratiques existantes : la méthode adéquate pour identifier la source des bogues, la manière de les pratiques de test et la validation des correctifs.",
+            "⭐ Les préconisations en matière de corrections de bogues sont réalistes et pertinentes au regard du problème technique identifié.",
+            "⭐ Le candidat utilise correctement le vocabulaire et les terminologies métiers."
+        ];
+
+
+        // Structure pour stocker les données de chaque formation
+        let courseData = {
+            python: {}, // Contient les blocs B1, B2, B3 du Bachelor Python
+            cdo: {}   // Contient les blocs B1 à B6 de la formation CDO
+        };
+
+        // Données utilisateur (informations personnelles, thèmes cochés, progression)
+        let userData = {
+            userInfo: {
+                lastName: '',
+                firstName: '',
+                dob: '',
+                startDate: '',
+                endDate: '',
+                examDate: '',
+                resultsDate: ''
+            },
+            checkedThemes: {}, // { 'themeId': true/false }
+            progress: {
+                overall: 0,
+                blocks: {}, // { 'B1': 0, 'B2': 0, 'B3': 0, 'CDO_B1':0, ... }
+                modules: {} // { 'B1_M01': 0, 'B1_M02': 0, ... }
+            }
+        };
+
+        // --- Traitement des données du cours ---
+        /**
+         * Analyse les données brutes d'une formation et les structure.
+         * @param {string[]} rawData - Tableau de chaînes de caractères brutes.
+         * @param {object} targetCollection - L'objet où stocker les blocs (ex: courseData.python ou courseData.cdo).
+         * @param {string} coursePrefix - Préfixe pour les IDs de blocs CDO pour éviter les collisions (ex: 'CDO_').
+         */
+        function parseCourseData(rawData, targetCollection, coursePrefix = '') {
+            let currentBlockId = null;
+            let currentModuleId = null;
+
+            rawData.forEach(line => {
+                line = line.trim();
+
+                // Ignorer les lignes de titre général ou de critères
+                if (line.startsWith("Bachelor Développeur d'application Python") ||
+                    line.startsWith("Formation - Gestion de Projets de Transformation et d'Innovation") ||
+                    line.startsWith("Ce document présente une vue d'overview") ||
+                    line.startsWith("Critères d'évaluation") ||
+                    line.startsWith("⭐") ||
+                    line.startsWith("Modules") // Ligne "Modules" spécifique dans la liste CDO
+                ) {
+                    return;
+                }
+
+                // Regex flexible pour les titres de blocs (ex: "B1 - Bloc : ", "B1 : ")
+                const blockMatch = line.match(/^(B\d+)\s*[-:\s]*Bloc\s*[:]?\s*(.*)$/i) ||
+                                line.match(/^(B\d+)\s*:\s*(.*)$/);
+
+                // Regex flexible pour les titres de modules (ex: "B1_M01_ Module : ", "B1_M1 : ")
+                const moduleMatch = line.match(/^(B\d+_M\d+)\s*[:_]\s*Module\s*[:_]?\s*(.*)$/i) ||
+                                line.match(/^(B\d+_M\d+)\s*:\s*(.*)$/);
+
+                // Regex pour les thèmes avec l'ID explicite (ex: "B1_M01_001_")
+                const explicitThemeMatch = line.match(/^(?:\d+\.\s*)?(B\d+_M\d+_\d{3}_)(.*)$/i);
+
+                // Détecte si c'est une ligne de thème simple (sans préfixe Bx_My_zzz_)
+                const isPlainTheme = !blockMatch && !moduleMatch && !explicitThemeMatch && currentBlockId && currentModuleId;
+
+                if (blockMatch) {
+                    const blockId = blockMatch[1];
+                    const blockTitle = blockMatch[2].replace(/_/g, ' ').trim();
+                    const prefixedBlockId = coursePrefix + blockId; // Ajoute le préfixe pour CDO
+
+                    targetCollection[prefixedBlockId] = {
+                        id: prefixedBlockId,
+                        originalId: blockId, // Garde l'ID original pour l'affichage
+                        title: `${blockId} : ${blockTitle}`,
+                        modules: {}
+                    };
+                    currentBlockId = prefixedBlockId;
+                    currentModuleId = null; // Réinitialise le module pour un nouveau bloc
+
+                } else if (moduleMatch) {
+                    if (currentBlockId && targetCollection[currentBlockId]) {
+                        const moduleId = moduleMatch[1];
+                        const moduleTitle = moduleMatch[2].replace(/_/g, ' ').trim();
+                        targetCollection[currentBlockId].modules[moduleId] = {
+                            id: moduleId,
+                            title: `Module ${moduleId.match(/M(\d+)/)?.[1] || ''} : ${moduleTitle}`,
+                            themes: []
+                        };
+                        currentModuleId = moduleId;
+                    }
+                } else if (explicitThemeMatch) {
+                    if (currentBlockId && currentModuleId && targetCollection[currentBlockId] && targetCollection[currentBlockId].modules[currentModuleId]) {
+                        const themeId = explicitThemeMatch[1] + explicitThemeMatch[2]; // ID canonique
+                        const themeTitle = explicitThemeMatch[2].replace(/_/g, ' ').trim();
+                        targetCollection[currentBlockId].modules[currentModuleId].themes.push({
+                            id: themeId,
+                            title: themeTitle
+                        });
+                    }
+                } else if (isPlainTheme) {
+                    // Gère les thèmes sans préfixe explicite, comme dans certaines parties de la liste CDO
+                    if (currentBlockId && currentModuleId && targetCollection[currentBlockId] && targetCollection[currentBlockId].modules[currentModuleId]) {
+                        const themeTitle = line.replace(/_/g, ' ').trim();
+                        // Crée un ID synthétique unique pour ces thèmes
+                        const syntheticThemeId = `${currentModuleId}_${themeTitle.replace(/\s/g, '_').substring(0, 50).replace(/[^a-zA-Z0-9_]/g, '')}`;
+                        targetCollection[currentBlockId].modules[currentModuleId].themes.push({
+                            id: syntheticThemeId,
+                            title: themeTitle
+                        });
+                    }
+                }
+            });
+        }
+
+        // --- Initialisation des données ---
+        // Parse les données pour chaque formation
+        parseCourseData(rawPythonBachelorData, courseData.python);
+        parseCourseData(rawCDOData, courseData.cdo, 'CDO_'); // Ajoute un préfixe pour les blocs CDO
+
+        // --- Gestion du stockage local (localStorage) ---
+        /**
+         * Charge les données utilisateur depuis localStorage.
+         */
+        function loadData() {
+            try {
+                const storedData = localStorage.getItem('progressTrackerData');
+                if (storedData) {
+                    userData = JSON.parse(storedData);
+                    // S'assure que tous les thèmes de courseData existent dans checkedThemes, les initialise si nouveaux
+                    // Parcours les thèmes du Bachelor Python
+                    Object.values(courseData.python).forEach(block => {
+                        Object.values(block.modules).forEach(module => {
+                            module.themes.forEach(theme => {
+                                if (userData.checkedThemes[theme.id] === undefined) {
+                                    userData.checkedThemes[theme.id] = false;
+                                }
+                            });
+                        });
+                    });
+                    // Parcours les thèmes de la formation CDO
+                    Object.values(courseData.cdo).forEach(block => {
+                        Object.values(block.modules).forEach(module => {
+                            module.themes.forEach(theme => {
+                                if (userData.checkedThemes[theme.id] === undefined) {
+                                    userData.checkedThemes[theme.id] = false;
+                                }
+                            });
+                        });
+                    });
+                }
+            } catch (e) {
+                console.error("Erreur lors du chargement des données depuis localStorage:", e);
+            }
+        }
+
+        /**
+         * Sauvegarde les données utilisateur dans localStorage.
+         */
+        function saveData() {
+            try {
+                localStorage.setItem('progressTrackerData', JSON.stringify(userData));
+            } catch (e) {
+                console.error("Erreur lors de la sauvegarde des données vers localStorage:", e);
+            }
+        }
+
+        // --- Calcul de la progression ---
+        /**
+         * Calcule et met à jour tous les pourcentages de progression.
+         */
+        function calculateProgress() {
+            let totalThemes = 0;
+            let checkedTotalThemes = 0;
+
+            // Réinitialise la progression des blocs et modules
+            userData.progress.blocks = {};
+            userData.progress.modules = {};
+
+            // Fonction utilitaire pour calculer la progression d'un ensemble de modules/thèmes
+            function processModulesForProgress(modules) {
+                let currentBlockThemesCount = 0;
+                let currentBlockCheckedThemesCount = 0;
+
+                Object.values(modules).forEach(module => {
+                    const moduleThemesCount = module.themes.length;
+                    let moduleCheckedThemesCount = 0;
+
+                    module.themes.forEach(theme => {
+                        totalThemes++;
+                        currentBlockThemesCount++;
+                        if (userData.checkedThemes[theme.id]) {
+                            checkedTotalThemes++;
+                            moduleCheckedThemesCount++;
+                            currentBlockCheckedThemesCount++;
+                        }
+                    });
+                    userData.progress.modules[module.id] = moduleThemesCount > 0 ?
+                        Math.round((moduleCheckedThemesCount / moduleThemesCount) * 100) : 0;
+                });
+                return { currentBlockThemesCount, currentBlockCheckedThemesCount };
+            }
+
+            // Calcul pour le Bachelor Python (B1, B2, B3)
+            Object.values(courseData.python).forEach(block => {
+                const { currentBlockThemesCount, currentBlockCheckedThemesCount } = processModulesForProgress(block.modules);
+                userData.progress.blocks[block.id] = currentBlockThemesCount > 0 ?
+                    Math.round((currentBlockCheckedThemesCount / currentBlockThemesCount) * 100) : 0;
+            });
+
+            // Calcul pour la formation CDO (ses blocs internes CDO_B1, CDO_B2, etc.)
+            Object.values(courseData.cdo).forEach(block => {
+                const { currentBlockThemesCount, currentBlockCheckedThemesCount } = processModulesForProgress(block.modules);
+                userData.progress.blocks[block.id] = currentBlockThemesCount > 0 ?
+                    Math.round((currentBlockCheckedThemesCount / currentBlockThemesCount) * 100) : 0;
+            });
+
+
+            // Progression globale du Bachelor (toutes les formations combinées)
+            userData.progress.overall = totalThemes > 0 ?
+                Math.round((checkedTotalThemes / totalThemes) * 100) : 0;
+
+            updateProgressBars(); // Met à jour l'affichage des barres de progression
+        }
+
+        /**
+         * Met à jour l'affichage visuel de toutes les barres de progression.
+         */
+        function updateProgressBars() {
+            // Progression globale du Bachelor
+            const overallProgressBar = document.getElementById('overall-progress-bar');
+            const overallProgressText = document.getElementById('overall-progress-text');
+            if (overallProgressBar && overallProgressText) {
+                overallProgressBar.style.width = `${userData.progress.overall}%`;
+                overallProgressText.textContent = `${userData.progress.overall}%`;
+            }
+
+            // Progression par bloc sur la page d'accueil
+            const blockOverallProgressDiv = document.getElementById('block-overall-progress');
+            if (blockOverallProgressDiv) {
+                blockOverallProgressDiv.innerHTML = ''; // Efface le contenu précédent
+
+                // Affiche les blocs du Bachelor Python
+                Object.values(courseData.python).forEach(block => {
+                    const blockProgress = userData.progress.blocks[block.id] || 0;
+                    const blockItem = document.createElement('div');
+                    blockItem.classList.add('block-item');
+                    blockItem.innerHTML = `
+                        <span>${block.id} :</span>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: ${blockProgress}%;"></div>
+                            <span class="progress-text">${blockProgress}%</span>
+                        </div>
+                    `;
+                    blockOverallProgressDiv.appendChild(blockItem);
+                });
+
+                // Affiche les blocs de la formation CDO (avec leur ID original)
+                Object.values(courseData.cdo).forEach(block => {
+                    const blockProgress = userData.progress.blocks[block.id] || 0;
+                    const blockItem = document.createElement('div');
+                    blockItem.classList.add('block-item');
+                    blockItem.innerHTML = `
+                        <span>${block.originalId} (CDO) :</span>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: ${blockProgress}%;"></div>
+                            <span class="progress-text">${blockProgress}%</span>
+                        </div>
+                    `;
+                    blockOverallProgressDiv.appendChild(blockItem);
+                });
+            }
+
+            // Progression des modules et du bloc sur les pages de bloc spécifiques
+            // Pour les blocs Python (B1, B2, B3)
+            Object.values(courseData.python).forEach(block => {
+                Object.values(block.modules).forEach(module => {
+                    const moduleProgressBar = document.getElementById(`module-${module.id}-progress-bar`);
+                    const moduleProgressText = document.getElementById(`module-${module.id}-progress-text`);
+                    if (moduleProgressBar && moduleProgressText) {
+                        const progress = userData.progress.modules[module.id] || 0;
+                        moduleProgressBar.style.width = `${progress}%`;
+                        moduleProgressText.textContent = `${progress}%`;
+                    }
+                });
+                const blockTotalProgressBar = document.getElementById(`block-${block.id}-total-progress-bar`);
+                const blockTotalProgressText = document.getElementById(`block-${block.id}-total-progress-text`);
+                if (blockTotalProgressBar && blockTotalProgressText) {
+                    const progress = userData.progress.blocks[block.id] || 0;
+                    blockTotalProgressBar.style.width = `${progress}%`;
+                    blockTotalProgressText.textContent = `${progress}%`;
+                }
+            });
+
+            // Pour le bloc CDO (ses blocs internes comme des "modules" dans l'affichage)
+            if (courseData.cdo) {
+                Object.values(courseData.cdo).forEach(cdoBlock => {
+                    // Ici, cdoBlock est un B1, B2, etc. de la formation CDO
+                    // Nous utilisons son ID comme ID de "module" dans la page CDO
+                    const cdoModuleProgressBar = document.getElementById(`module-${cdoBlock.id}-progress-bar`);
+                    const cdoModuleProgressText = document.getElementById(`module-${cdoBlock.id}-progress-text`);
+                    if (cdoModuleProgressBar && cdoModuleProgressText) {
+                        const progress = userData.progress.blocks[cdoBlock.id] || 0; // Utilise la progression du bloc CDO interne
+                        cdoModuleProgressBar.style.width = `${progress}%`;
+                        cdoModuleProgressText.textContent = `${progress}%`;
+                    }
+                });
+                // Met à jour la barre de progression totale du bloc CDO
+                // Calcule la moyenne des progressions des sous-blocs CDO
+                let cdoTotalProgressSum = 0;
+                let cdoBlockCount = 0;
+                Object.values(courseData.cdo).forEach(block => {
+                    if (userData.progress.blocks[block.id] !== undefined) {
+                        cdoTotalProgressSum += userData.progress.blocks[block.id];
+                        cdoBlockCount++;
+                    }
+                });
+                const cdoAvgProgress = cdoBlockCount > 0 ? Math.round(cdoTotalProgressSum / cdoBlockCount) : 0;
+
+                const cdoTabTotalProgressBar = document.getElementById(`block-CDO-total-progress-bar`);
+                const cdoTabTotalProgressText = document.getElementById(`block-CDO-total-progress-text`);
+                if (cdoTabTotalProgressBar && cdoTabTotalProgressText) {
+                    cdoTabTotalProgressBar.style.width = `${cdoAvgProgress}%`;
+                    cdoTabTotalProgressText.textContent = `${cdoAvgProgress}%`;
+                }
+            }
+        }
+
+
+        // --- Fonctions de rendu DOM ---
+        /**
+         * Rend le contenu de la page d'accueil.
+         */
+        function renderHomePage() {
+            const homeContentDiv = document.getElementById('home-content');
+            if (!homeContentDiv) return;
+
+            // Build the HTML string for the home page content
+            let html = `
+                <h2>Vos Informations Personnelles & Progression Globale 🎯</h2>
+
+                <h3 class="pink-title">Progression par Bloc :</h3>
+                <div id="block-overall-progress" class="block-progress-summary">
+                    <!-- Les résumés de progression par bloc seront insérés ici par JavaScript -->
+                </div>
+
+                <h3>Progression Globale du Bachelor :</h3>
+                <div class="progress-container">
+                    <div id="overall-progress-bar" class="progress-bar" style="width: 0%;"></div>
+                    <span id="overall-progress-text" class="progress-text">0%</span>
+                </div>
+
+                <form id="user-info-form">
+                    <div class="form-group">
+                        <label for="lastName">Nom :</label>
+                        <input type="text" id="lastName" placeholder="Votre nom">
+                    </div>
+                    <div class="form-group">
+                        <label for="firstName">Prénom :</label>
+                        <input type="text" id="firstName" placeholder="Votre prénom">
+                    </div>
+                    <div class="form-group">
+                        <label for="dob">Date de Naissance :</label>
+                        <input type="date" id="dob">
+                    </div>
+                    <div class="form-group">
+                        <label for="startDate">Début Formation :</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="endDate">Fin Formation :</label>
+                        <input type="date" id="endDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="examDate">Date Examen :</label>
+                        <input type="date" id="examDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="resultsDate">Retour Résultats :</label>
+                        <input type="date" id="resultsDate">
+                    </div>
+                </form>
+            `;
+
+            homeContentDiv.innerHTML = html;
+
+            const form = document.getElementById('user-info-form');
+            if (form) {
+                form.querySelectorAll('input').forEach(input => {
+                    input.onchange = (event) => {
+                        userData.userInfo[event.target.id] = event.target.value;
+                        saveData();
+                    };
+                });
+            }
+            updateProgressBars();
+        }
+
+        /**
+         * Helper to normalize text for comparison
+         * @param {string} text - The text to normalize.
+         * @returns {string} The normalized text.
+         */
+        function normalizeText(text) {
+            return text.toLowerCase()
+                       .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // Remove accents
+                       .replace(/[^a-z0-9\s]/g, '') // Remove non-alphanumeric except spaces
+                       .replace(/\s+/g, ' ') // Replace multiple spaces with single
+                       .trim();
+        }
+
+        /**
+         * Finds related CDO content for a given Python theme.
+         * @param {object} pythonTheme - The Python theme object.
+         * @returns {Array<object>} An array of related CDO theme objects (with original IDs).
+         */
+        function findRelatedCdoContent(pythonTheme) {
+            const relatedContent = [];
+            const pythonNormalizedTitle = normalizeText(pythonTheme.title);
+            const pythonKeywords = pythonNormalizedTitle.split(' ').filter(word => word.length > 2); // Filter out short words
+
+            // Keywords for stronger, more targeted matches
+            const strongKeywordsMap = {
+                'design thinking': 'design thinking',
+                'api': 'api',
+                'base de données': 'données',
+                'gestion de projet': 'gestion de projet',
+                'test': 'test',
+                'architecture': 'architecture',
+                'veille': 'veille',
+                'besoins client': 'besoins client',
+                'communication': 'communication',
+                'maquette': 'maquette',
+                'prototype': 'prototype',
+                'agile': 'agile',
+                'scrum': 'scrum',
+                'kanban': 'kanban',
+                'trello': 'trello',
+                'jira': 'jira',
+                'uml': 'uml',
+                'python': 'python', // Though Python specific, some CDO might mention general programming
+                'html': 'html',
+                'css': 'css',
+                'javascript': 'javascript',
+                'bootstrap': 'bootstrap',
+                'sql': 'sql',
+                'nosql': 'nosql',
+                'mongodb': 'mongodb',
+                'flask': 'flask',
+                'django': 'django',
+                'react native': 'react native',
+                'git': 'git',
+                'github': 'github',
+                'documentation': 'documentation',
+                'qualité': 'qualité',
+                'devops': 'devops',
+                'innovation': 'innovation',
+                'transformation': 'transformation',
+                'business plan': 'business plan',
+                'modèle économique': 'modèle économique',
+                'équipe': 'équipe',
+                'ressources': 'ressources',
+                'livrables': 'livrables',
+                'planification': 'planification',
+                'cahier des charges': 'cahier des charges',
+                'stratégie numérique': 'stratégie numérique'
+            };
+
+
+            Object.values(courseData.cdo).forEach(cdoBlock => {
+                Object.values(cdoBlock.modules).forEach(cdoModule => {
+                    cdoModule.themes.forEach(cdoTheme => {
+                        const cdoNormalizedTitle = normalizeText(cdoTheme.title);
+                        let score = 0;
+
+                        // Check for strong direct phrase matches
+                        for (const phrase in strongKeywordsMap) {
+                            if (pythonNormalizedTitle.includes(phrase) && cdoNormalizedTitle.includes(strongKeywordsMap[phrase])) {
+                                score += 5; // High score for direct, strong concept match
+                            }
+                        }
+
+                        // Check for keyword overlap
+                        pythonKeywords.forEach(pk => {
+                            if (cdoNormalizedTitle.includes(pk)) {
+                                score++;
+                            }
+                        });
+
+                        // If a strong relation is found, add it
+                        // A threshold of 3 means at least 3 common words, or one strong phrase match
+                        if (score >= 3) {
+                            relatedContent.push({
+                                blockOriginalId: cdoBlock.originalId,
+                                moduleOriginalId: cdoModule.id,
+                                themeOriginalId: cdoTheme.id
+                            });
+                        }
+                    });
+                });
+            });
+
+            // Remove duplicates based on themeOriginalId
+            const uniqueRelatedContent = Array.from(new Map(relatedContent.map(item => [item.themeOriginalId, item])).values());
+
+            return uniqueRelatedContent;
+        }
+
+
+        /**
+         * Rend le contenu d'une page de bloc spécifique (B1, B2, B3 du Python Bachelor ou CDO).
+         * @param {string} tabId - L'ID de l'onglet à rendre ('B1', 'B2', 'B3', 'CDO').
+         */
+        function renderBlockPage(tabId) {
+            const blockContentDiv = document.getElementById(`${tabId}-content`);
+            if (!blockContentDiv) return;
+
+            let blocksToRender = [];
+            let mainTitle = '';
+            let blockTotalProgressId = `block-${tabId}-total-progress-bar`; // ID de la barre de progression totale de l'onglet
+
+            if (tabId === 'CDO') {
+                mainTitle = courseData.cdo.CDO_B1 ? 'Formation : Gestion de Projets de Transformation et d\'Innovation' : 'CDO';
+                blocksToRender = Object.values(courseData.cdo);
+            } else {
+                // Pour B1, B2, B3 du Bachelor Python
+                const block = courseData.python[tabId];
+                if (!block) {
+                    blockContentDiv.innerHTML = `<p>Contenu du bloc ${tabId} non trouvé.</p>`;
+                    return;
+                }
+                mainTitle = block.title;
+                blocksToRender.push(block); // On ne rend qu'un seul bloc pour ces onglets
+            }
+
+            let html = `<h2>${mainTitle}</h2>`;
+
+            // Ajout de la barre de progression totale du bloc en haut de la page de bloc
+            html += `
+                <h3 class="pink-title">Progression Totale du Bloc ${tabId === 'CDO' ? 'CDO' : tabId.substring(1)} :</h3>
+                <div class="progress-container">
+                    <div id="${blockTotalProgressId}" class="progress-bar" style="width: 0%;"></div>
+                    <span id="block-${tabId}-total-progress-text" class="progress-text">0%</span>
+                </div>
+            `;
+
+
+            blocksToRender.forEach(block => {
+                // Pour CDO, les "modules" sont en fait ses blocs internes (B1, B2, etc.)
+                // Pour Python, ce sont les modules normaux
+                const modulesOrInternalBlocks = Object.values(block.modules);
+
+                // Si c'est l'onglet CDO, on affiche le titre du sous-bloc (ex: B1)
+                // Sinon, c'est un module du Bachelor Python
+                const sectionTitlePrefix = (tabId === 'CDO') ? `${block.originalId} : ` : '';
+
+
+                modulesOrInternalBlocks.forEach(item => {
+                    // item peut être un module Python ou un sous-bloc CDO (ex: CDO_B1)
+                    const displayTitle = item.title;
+                    const progressId = item.id; // L'ID du module ou du sous-bloc (ex: B1_M01 ou CDO_B1)
+                    const isModuleCollapsed = false;
+                    const moduleCollapsedClass = isModuleCollapsed ? 'collapsed' : '';
+                    const toggleIcon = isModuleCollapsed ? '▶️' : '🔽';
+
+                    html += `
+                        <div class="module-section ${moduleCollapsedClass}">
+                            <div class="module-header" data-module-id="${progressId}">
+                                <span>${sectionTitlePrefix}${displayTitle}</span>
+                                <div style="display: flex; align-items: center;">
+                                    <span id="module-${progressId}-progress-text" class="module-progress-text">0%</span>
+                                    <span class="toggle-icon">${toggleIcon}</span>
+                                </div>
+                            </div>
+                            <div class="module-content">
+                                <div class="progress-container module-progress-bar-container">
+                                    <div id="module-${progressId}-progress-bar" class="progress-bar" style="width: 0%;"></div>
+                                </div>
+                                <ul class="theme-list">
+                    `;
+                    // Les thèmes sont toujours dans item.themes
+                    item.themes.forEach(theme => {
+                        const isChecked = userData.checkedThemes[theme.id] ? 'checked' : '';
+                        const htmlId = `theme-${theme.id.replace(/[^a-zA-Z0-9-_]/g, '')}`;
+                        html += `
+                            <li>
+                                <input type="checkbox" id="${htmlId}" data-theme-id="${theme.id}" ${isChecked}>
+                                <label for="${htmlId}">${theme.title}</label>
+                            </li>
+                        `;
+                        // --- NEW: Find and display related CDO content ONLY for Python themes ---
+                        if (tabId !== 'CDO') { // Only show CDO relations on Python blocks
+                            const relatedCdoThemes = findRelatedCdoContent(theme);
+                            if (relatedCdoThemes.length > 0) {
+                                html += `<ul class="related-cdo-list">`;
+                                relatedCdoThemes.forEach(related => {
+                                    // Display the original codification as requested
+                                    html += `<li style="color: var(--accent-blue); font-size: 0.85em;">🔗 CDO - ${related.themeOriginalId}</li>`;
+                                });
+                                html += `</ul>`;
+                            }
+                        }
+                        // --- END NEW ---
+                    });
+                    html += `
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            blockContentDiv.innerHTML = html;
+
+            // Ajoute les écouteurs d'événements
+            blockContentDiv.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.onchange = (event) => {
+                    const themeId = event.target.dataset.themeId;
+                    userData.checkedThemes[themeId] = event.target.checked;
+                    saveData();
+                    calculateProgress();
+                };
+            });
+
+            blockContentDiv.querySelectorAll('.module-header').forEach(header => {
+                header.addEventListener('click', () => {
+                    const moduleSection = header.closest('.module-section');
+                    const toggleIcon = header.querySelector('.toggle-icon');
+
+                    if (moduleSection.classList.contains('collapsed')) {
+                        moduleSection.classList.remove('collapsed');
+                        toggleIcon.textContent = '🔽';
+                    } else {
+                        moduleSection.classList.add('collapsed');
+                        toggleIcon.textContent = '▶️';
+                    }
+                });
+            });
+
+            updateProgressBars();
+        }
+
+
+        // --- Logique de changement d'onglet et initialisation ---
+        /**
+         * Change l'onglet actif et rend le contenu correspondant.
+         * @param {string} tabName - Le nom de l'onglet à activer ('home', 'B1', 'B2', 'B3', 'CDO').
+         */
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            const selectedContent = document.getElementById(`${tabName}-content`);
+            if (selectedContent) {
+                selectedContent.classList.add('active');
+            }
+            const selectedButton = document.querySelector(`.tab-button[data-tab="${tabName}"]`);
+            if (selectedButton) {
+                selectedButton.classList.add('active');
+            }
+
+            if (tabName === 'home') {
+                renderHomePage();
+            } else if (['B1', 'B2', 'B3', 'CDO'].includes(tabName)) {
+                renderBlockPage(tabName);
+            }
+        }
+
+        // --- Gestion du bouton "Retour en haut" ---
+        const scrollToTopButton = document.getElementById('scroll-to-top');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 200) {
+                scrollToTopButton.classList.add('show');
+            } else {
+                scrollToTopButton.classList.remove('show');
+            }
+        });
+
+        scrollToTopButton.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+
+        // --- Initialisation de l'application ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Analyse les données des deux formations
+            parseCourseData(rawPythonBachelorData, courseData.python);
+            parseCourseData(rawCDOData, courseData.cdo, 'CDO_'); // Préfixe les IDs pour CDO
+
+            // 2. Charge les données utilisateur (ou les initialise si c'est la première fois)
+            loadData();
+
+            // 3. Calcule la progression initiale
+            calculateProgress();
+
+            // 4. Configure les écouteurs d'événements pour les boutons d'onglet
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const tab = event.target.dataset.tab;
+                    switchTab(tab);
+                });
+            });
+
+            // 5. Affiche l'onglet d'accueil par défaut au démarrage
+            switchTab('home');
+        });
+    </script>
+</body>
+</html>
